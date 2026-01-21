@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人博客</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { background: #4CAF50; color: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .post { border: 1px solid #ddd; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        h1 { margin: 0; }
+        input, textarea { width: 100%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 5px; }
+        textarea { height: 100px; }
+        button { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>我的个人博客</h1>
+            <p>欢迎访问我的博客！这里记录我的学习和生活。</p>
+        </header>
+        
+        <div>
+            <h2>发布新文章</h2>
+            <input type="text" id="title" placeholder="文章标题">
+            <textarea id="content" placeholder="文章内容"></textarea>
+            <button onclick="createPost()">发布文章</button>
+            <div id="message"></div>
+        </div>
+        
+        <div>
+            <h2>文章列表</h2>
+            <button onclick="loadPosts()">刷新文章</button>
+            <div id="posts"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:5000/api/posts';
+        
+        async function loadPosts() {
+            try {
+                const response = await fetch(API_URL);
+                const result = await response.json();
+                
+                const postsDiv = document.getElementById('posts');
+                if (result.data && result.data.length > 0) {
+                    postsDiv.innerHTML = result.data.map(post => `
+                        <div class="post">
+                            <h3>${post.title}</h3>
+                            <p>${post.content.substring(0, 200)}${post.content.length > 200 ? '...' : ''}</p>
+                            <small>作者: ${post.author} | 时间: ${new Date(post.createdAt).toLocaleString()}</small>
+                        </div>
+                    `).join('');
+                } else {
+                    postsDiv.innerHTML = '<p>还没有文章，赶紧写一篇吧！</p>';
+                }
+            } catch (error) {
+                document.getElementById('posts').innerHTML = '<p style="color: red;">加载失败，请检查服务器是否运行</p>';
+            }
+        }
+        
+        async function createPost() {
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            
+            if (!title || !content) {
+                alert('请输入标题和内容');
+                return;
+            }
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content, author: '游客' })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('文章发布成功！');
+                    document.getElementById('title').value = '';
+                    document.getElementById('content').value = '';
+                    loadPosts();
+                }
+            } catch (error) {
+                alert('发布失败: ' + error.message);
+            }
+        }
+        
+        // 页面加载时自动加载文章
+        window.onload = loadPosts;
+    </script>
+</body>
+</html>

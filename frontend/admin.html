@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客管理后台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #2c3e50;
+            color: white;
+            padding: 2rem 0;
+        }
+        
+        .sidebar-header {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #34495e;
+            color: white;
+            border-left: 4px solid #3498db;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            background: #f5f7fa;
+        }
+        
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th,
+        .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-published {
+            color: #27ae60;
+            font-weight: 500;
+        }
+        
+        .status-draft {
+            color: #f39c12;
+            font-weight: 500;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 5rem auto;
+            padding: 2rem;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .login-section {
+            display: block;
+        }
+        
+        .admin-section {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 登录区域 -->
+        <div id="loginSection" class="login-section">
+            <div class="login-container card">
+                <h2 style="text-align: center; margin-bottom: 2rem;">博客管理后台登录</h2>
+                
+                <div id="loginMessage" class="alert" style="display: none;"></div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="email">邮箱</label>
+                        <input type="email" id="email" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="password">密码</label>
+                        <input type="password" id="password" class="form-control" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        登录
+                    </button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 1rem;">
+                    <p style="color: #666; font-size: 0.9rem;">
+                        测试账号: admin@example.com / 123456
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 管理区域 -->
+        <div id="adminSection" class="admin-section" style="display: none;">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2><i class="fas fa-cogs"></i> 管理后台</h2>
+                </div>
+                
+                <ul class="sidebar-menu">
+                    <li><a href="#" class="active" onclick="showSection('dashboard')">
+                        <i class="fas fa-tachometer-alt"></i> 仪表盘
+                    </a></li>
+                    <li><a href="#" onclick="showSection('posts')">
+                        <i class="fas fa-newspaper"></i> 文章管理
+                    </a></li>
+                    <li><a href="#" onclick="showSection('new-post')">
+                        <i class="fas fa-edit"></i> 写文章
+                    </a></li>
+                    <li><a href="#" onclick="showSection('categories')">
+                        <i class="fas fa-tags"></i> 分类标签
+                    </a></li>
+                    <li><a href="/">
+                        <i class="fas fa-home"></i> 返回博客
+                    </a></li>
+                    <li><a href="#" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> 退出登录
+                    </a></li>
+                </ul>
+            </aside>
+            
+            <!-- 主内容区域 -->
+            <main class="main-content">
+                <!-- 仪表盘 -->
+                <section id="dashboardSection" class="admin-section-content">
+                    <div class="admin-header">
+                        <h1>仪表盘</h1>
+                        <div>
+                            <span id="currentUser"></span>
+                            <button onclick="logout()" class="btn btn-danger" style="margin-left: 1rem;">
+                                退出登录
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                        <div class="card">
+                            <h3>总文章数</h3>
+                            <p id="totalPosts" style="font-size: 2rem; color: #3498db;">0</p>
+                        </div>
+                        <div class="card">
+                            <h3>已发布</h3>
+                            <p id="publishedPosts" style="font-size: 2rem; color: #27ae60;">0</p>
+                        </div>
+                        <div class="card">
+                            <h3>总浏览</h3>
+                            <p id="totalViews" style="font-size: 2rem; color: #9b59b6;">0</p>
+                        </div>
+                        <div class="card">
+                            <h3>总点赞</h3>
+                            <p id="totalLikes" style="font-size: 2rem; color: #e74c3c;">0</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>最近活动</h2>
+                        <div id="recentActivity" style="margin-top: 1rem;">
+                            <p>加载中...</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 文章管理 -->
+                <section id="postsSection" class="admin-section-content" style="display: none;">
+                    <div class="admin-header">
+                        <h1>文章管理</h1>
+                        <button onclick="showSection('new-post')" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 写新文章
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div style="margin-bottom: 1rem;">
+                            <input type="text" id="postSearch" class="form-control" placeholder="搜索文章..." 
+                                   style="width: 300px; display: inline-block;">
+                        </div>
+                        
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>标题</th>
+                                    <th>分类</th>
+                                    <th>状态</th>
+                                    <th>日期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="postsTable">
+                                <!-- 文章列表通过JavaScript动态加载 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- 写文章 -->
+                <section id="newPostSection" class="admin-section-content" style="display: none;">
+                    <div class="admin-header">
+                        <h1>写文章</h1>
+                        <div>
+                            <button onclick="showSection('posts')" class="btn" style="margin-right: 1rem;">
+                                返回列表
+                            </button>
+                            <button onclick="saveDraft()" class="btn">
+                                保存草稿
+                            </button>
+                            <button onclick="publishPost()" class="btn btn-primary" style="margin-left: 1rem;">
+                                发布文章
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <form id="postForm">
+                            <div class="form-group">
+                                <label class="form-label" for="postTitle">文章标题 *</label>
+                                <input type="text" id="postTitle" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="postCategory">分类</label>
+                                <select id="postCategory" class="form-control">
+                                    <option value="技术">技术</option>
+                                    <option value="生活">生活</option>
+                                    <option value="读书">读书</option>
+                                    <option value="未分类">未分类</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="postTags">标签（用逗号分隔）</label>
+                                <input type="text" id="postTags" class="form-control" 
+                                       placeholder="JavaScript, Node.js, 教程">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="postImage">特色图片URL</label>
+                                <input type="text" id="postImage" class="form-control" 
+                                       placeholder="https://example.com/image.jpg">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="postExcerpt">文章摘要</label>
+                                <textarea id="postExcerpt" class="form-control" rows="3" 
+                                          placeholder="如果不填，将从内容自动生成摘要"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="postContent">文章内容 *</label>
+                                <textarea id="postContent" class="form-control" rows="15" required></textarea>
+                            </div>
+                            
+                            <input type="hidden" id="postId">
+                        </form>
+                    </div>
+                </section>
+                
+                <!-- 分类标签 -->
+                <section id="categoriesSection" class="admin-section-content" style="display: none;">
+                    <div class="admin-header">
+                        <h1>分类与标签</h1>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>常用标签</h3>
+                        <div id="tagsCloud" style="margin-top: 1rem;">
+                            <!-- 标签云将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    
+    <script src="js/admin.js"></script>
+</body>
+</html>
